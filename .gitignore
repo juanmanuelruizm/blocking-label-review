@@ -1,0 +1,15 @@
+# datos grandes: se generan con los scripts
+*.nc
+*.grib
+*.grib.id
+*.idx
+app/datos/*.nc
+revisiones/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# sistema
+.DS_Store

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Revisión de bloqueos</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="estilo.css">
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@4.1.1/plotly.min.js" charset="utf-8"></script>
+<script>window.DEMO = {"datos": "datos/", "repo": "https://github.com/juanmanuelruizm/blocking-label-review", "periodo": {"es": "ola de calor de agosto de 2003", "en": "August 2003 heatwave"}};</script>
+</head>
+<body>
+<div id="demo" class="aviso-demo">
+  <span id="demo-txt"></span>
+  <a id="demo-repo" href="#" target="_blank" rel="noopener" data-i18n="demo_repo">Código en GitHub</a>
+  <button id="demo-cerrar" data-i18n-title="cerrar" title="Cerrar">×</button>
+</div>
+<header>
+  <div class="titulo"><span data-i18n="titulo">Revisión de bloqueos</span> <span id="version" class="tenue"></span></div>
+  <div class="colas" id="colas"></div>
+  <div class="buscar">
+    <input id="fecha" type="text" data-i18n-ph="ir_fecha" placeholder="Ir a fecha: 2003-08-08 12" autocomplete="off">
+  </div>
+  <button id="lang" class="redondo" title="English (L)">EN</button>
+  <button id="btn-ayuda" class="redondo" data-i18n-title="ayuda_titulo" title="Atajos de teclado (?)">?</button>
+</header>
+
+<main>
+  <section class="mapa-col">
+    <div class="capas">
+      <label><input type="checkbox" id="capa-anom" checked> <span data-i18n="capa_anom">Anomalía</span> <kbd>A</kbd></label>
+      <label><input type="checkbox" id="capa-iso" checked> <span data-i18n="capa_iso">Isolíneas</span> <kbd>I</kbd></label>
+      <label><input type="checkbox" id="capa-crit"> <span data-i18n="capa_crit">Criterios</span> <kbd>C</kbd></label>
+      <label><input type="checkbox" id="capa-tray"> <span data-i18n="capa_tray">Trayectorias</span> <kbd>T</kbd></label>
+      <label><input type="checkbox" id="avanzar" checked> <span data-i18n="avanzar">Avanzar al revisar</span></label>
+      <span class="tenue" id="cargando"></span>
+    </div>
+    <div id="mapa"></div>
+    <div id="linea"></div>
+  </section>
+
+  <aside>
+    <div class="fecha" id="txt-fecha">—</div>
+    <div class="pos tenue" id="txt-pos"></div>
+    <div class="regla" id="txt-regla"></div>
+    <div class="criterios tenue" id="txt-criterios"></div>
+
+    <div class="bloque">
+      <div class="etq" data-i18n="tu_veredicto">Tu veredicto</div>
+      <div id="txt-veredicto" class="veredicto-actual">—</div>
+      <div id="txt-nota" class="nota"></div>
+      <div class="botones">
+        <button class="v v-correcto" data-v="correcto"><kbd>1</kbd> <span data-i18n="v_correcto">Correcto</span></button>
+        <button class="v v-falso_positivo" data-v="falso_positivo"><kbd>2</kbd> <span data-i18n="v_falso_positivo">No hay bloqueo</span></button>
+        <button class="v v-falso_negativo" data-v="falso_negativo"><kbd>3</kbd> <span data-i18n="v_falso_negativo">Falta un bloqueo</span></button>
+        <button class="v v-zona_mal" data-v="zona_mal"><kbd>4</kbd> <span data-i18n="v_zona_mal">Zona mal marcada</span></button>
+        <button class="v v-dudoso" data-v="dudoso"><kbd>5</kbd> <span data-i18n="v_dudoso">Dudoso</span></button>
+      </div>
+      <div class="botones secundarios">
+        <button id="btn-racha"><kbd>⇧1</kbd> <span data-i18n="racha">Aceptar racha</span> <span id="n-racha"></span></button>
+        <button id="btn-nota"><kbd>N</kbd> <span data-i18n="nota">Nota</span></button>
+        <button id="btn-deshacer"><kbd>Z</kbd> <span data-i18n="deshacer">Deshacer</span></button>
+        <button id="btn-borrar"><kbd>0</kbd> <span data-i18n="quitar">Quitar</span></button>
+      </div>
+    </div>
+
+    <div class="bloque">
+      <div class="etq" data-i18n="catalogos_titulo">Catálogos en esta fecha</div>
+      <div id="txt-catalogos" class="catalogos"></div>
+    </div>
+
+    <div class="bloque">
+      <div class="etq" data-i18n="progreso">Progreso</div>
+      <div class="barra"><div id="barra-prog"></div></div>
+      <div id="txt-prog" class="tenue"></div>
+      <div id="txt-resumen" class="tenue"></div>
+    </div>
+
+    <div class="bloque" id="bloque-muestra">
+      <div class="etq" data-i18n="muestra_titulo">Muestra al azar: cómo acierta la regla</div>
+      <div id="txt-muestra" class="tenue">—</div>
+    </div>
+  </aside>
+</main>
+
+<div id="toast"></div>
+
+<div id="ayuda" class="oculto">
+  <div class="caja">
+    <h2 data-i18n="ayuda_h">Atajos de teclado</h2>
+    <table id="ayuda-tabla"></table>
+    <p class="tenue" data-i18n="ayuda_veredictos"></p>
+    <p class="tenue" data-i18n="ayuda_regla"></p>
+    <p class="tenue" id="ayuda-guardado"></p>
+    <p class="tenue" data-i18n="ayuda_fuentes"></p>
+    <button id="cerrar-ayuda" data-i18n="cerrar">Cerrar</button>
+  </div>
+</div>
+
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

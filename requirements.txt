@@ -1,0 +1,9 @@
+# la app y el cálculo de las etiquetas
+numpy
+pandas
+xarray
+netCDF4
+# solo para descargar ERA5
+cdsapi>=0.7.7
+cfgrib
+eccodes
