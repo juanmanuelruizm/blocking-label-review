@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import hashlib
 import json
 import shutil
 import sys
@@ -121,7 +122,12 @@ def main():
     for f in ("app.js", "i18n.js", "estilo.css", "costas.json"):
         shutil.copy(web / f, out / f)
     html = (web / "index.html").read_text(encoding="utf-8")
-    cfg = {"datos": "datos/", "repo": a.repo, "periodo": PERIODO}
+    # huella de cada fichero en su dirección, para que el navegador no use una versión vieja tras publicar cambios
+    huella = lambda f: hashlib.md5(f.read_bytes()).hexdigest()[:10]
+    for f in ("app.js", "i18n.js", "estilo.css"):
+        html = html.replace(f'"{f}"', f'"{f}?v={huella(out / f)}"')
+    datos = b"".join((out / "datos" / f).read_bytes() for f in ("demo.json", "campos.bin", "trayectorias.bin") if (out / "datos" / f).exists())
+    cfg = {"datos": "datos/", "v": hashlib.md5(datos).hexdigest()[:10], "repo": a.repo, "periodo": PERIODO}
     html = html.replace('<script src="plotly.min.js"></script>', f'<script src="{PLOTLY_CDN}" charset="utf-8"></script>')
     html = html.replace("<!-- DEMO -->", f"<script>window.DEMO = {json.dumps(cfg, ensure_ascii=False)};</script>")
     (out / "index.html").write_text(html, encoding="utf-8")

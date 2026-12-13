@@ -67,7 +67,7 @@ function fuenteServidor() {
 }
 
 function fuenteDemo(cfg) {
-  const base = cfg.datos || "datos/";
+  const base = cfg.datos || "datos/", q = cfg.v ? "?v=" + cfg.v : "";
   let M = null, campos = null, crit = null, tray = null;
   const clave = "bloqueos.demo.revisiones";
   let rev = {};
@@ -77,8 +77,8 @@ function fuenteDemo(cfg) {
   const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
   async function cargar() {
     if (M) return;
-    M = await fetch(base + "demo.json").then((r) => r.json());
-    campos = new Int16Array(await fetch(base + "campos.bin").then((r) => r.arrayBuffer()));
+    M = await fetch(base + "demo.json" + q).then((r) => r.json());
+    campos = new Int16Array(await fetch(base + "campos.bin" + q).then((r) => r.arrayBuffer()));
     crit = b64(M.criterios_b64);
     M.t = M.iso.map((s) => Date.parse(s + ":00:00Z"));
   }
@@ -163,7 +163,7 @@ function fuenteDemo(cfg) {
       await cargar();
       const k = (M.trayectorias || []).indexOf(i);
       if (k < 0) return { error_codigo: "sin3d" };
-      if (!tray) tray = new Int16Array(await fetch(base + "trayectorias.bin").then((r) => r.arrayBuffer()));
+      if (!tray) tray = new Int16Array(await fetch(base + "trayectorias.bin" + q).then((r) => r.arrayBuffer()));
       const nt = M.lat0.length * M.lon0.length, np_ = M.tray_puntos, lat = [], lon = [], bloqueado = [];
       for (let q = 0; q < nt; q++) {
         const la = [], lo = [];
