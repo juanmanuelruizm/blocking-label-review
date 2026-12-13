@@ -234,6 +234,7 @@ async function iniciar() {
   aplicarIdioma();
   await cambiarCola(leerPref("modo", "bloqueados"), leerPref("instante", null));
   enlazar();
+  if (DEMO && !leerPref("ayuda_vista", false)) { $("ayuda").classList.remove("oculto"); guardarPref("ayuda_vista", true); }
 }
 
 function colasVisibles() { return COLAS.filter(([m]) => !(DEMO && m === "muestra")); }

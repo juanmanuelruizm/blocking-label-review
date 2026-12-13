@@ -57,7 +57,7 @@ kbd { display: inline-block; min-width: 18px; padding: 0 4px; border: 1px solid 
 #toast.visible { opacity: .92; }
 #ayuda { position: fixed; inset: 0; background: rgba(0,0,0,.35); display: flex; align-items: center; justify-content: center; z-index: 30; }
 #ayuda.oculto { display: none; }
-#ayuda .caja { background: #fff; border-radius: 10px; padding: 18px 22px; max-width: 640px; max-height: 90%; overflow-y: auto; }
+#ayuda .caja { background: #fff; border-radius: 10px; padding: 18px 22px; max-width: 700px; max-height: 90%; overflow-y: auto; }
 #ayuda h2 { margin: 0 0 10px; font-size: 17px; }
 #ayuda td { padding: 3px 10px 3px 0; vertical-align: top; font-size: 13.5px; }
 #ayuda button { margin-top: 8px; padding: 6px 14px; border-radius: 6px; border: 1px solid var(--borde); background: #fff; cursor: pointer; }
@@ -75,3 +75,17 @@ body.demo .aviso-demo { display: flex; }
   header { flex-wrap: wrap; }
   .buscar { margin-left: 0; }
 }
+
+#ayuda h2.segundo { margin-top: 18px; }
+.leyenda { list-style: none; padding: 0; margin: 0; font-size: 13.5px; line-height: 1.45; }
+.leyenda li { position: relative; padding-left: 34px; margin-bottom: 7px; }
+.leyenda .mu { position: absolute; left: 0; top: 5px; width: 24px; height: 10px; border-radius: 2px; }
+.mu.anom { background: linear-gradient(90deg, #2c5aa0, #f7f7f7, #b2182b); }
+.mu.linea, .mu.discontinua, .mu.gris, .mu.morado { height: 0; top: 10px; border-radius: 0; }
+.mu.linea { border-top: 1.5px solid #2b2b2b; }
+.mu.discontinua { border-top: 1.5px dashed #333; }
+.mu.gris { border-top: 1px solid rgba(70,70,70,.55); }
+.mu.morado { border-top: 2.5px solid #5b0050; }
+.mu.rosa { background: rgba(214,0,170,.33); border: 2px solid #b0008e; height: 8px; }
+.mu.puntos { background: radial-gradient(circle at 4px 5px, #e1b000 3.2px, transparent 3.7px), radial-gradient(circle at 12px 5px, #2f80ed 3.2px, transparent 3.7px), radial-gradient(circle at 20px 5px, #f2994a 3.2px, transparent 3.7px); }
+.mu.tiempo { background: linear-gradient(90deg, rgba(214,0,170,.6) 0 60%, rgba(242,153,74,.85) 60% 100%); height: 8px; }
