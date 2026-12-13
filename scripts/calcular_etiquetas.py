@@ -51,6 +51,8 @@ def main():
     ap.add_argument("--climatologia", default="1991-2020", help="periodo de referencia de la anomalía")
     ap.add_argument("--version", default="v1")
     ap.add_argument("--salida", type=Path, default=RAIZ / "app" / "datos")
+    ap.add_argument("--lat-min", type=float, default=None, help="v2: latitud mínima de un punto bloqueado (p. ej. 40)")
+    ap.add_argument("--banda-lat", type=float, default=0.0, help="v2: medir los 15° de extensión en la banda de ±N grados de latitud (p. ej. 5)")
     a = ap.parse_args()
     a0, a1 = (int(x) for x in a.anios.split("-"))
     c0, c1 = (int(x) for x in a.climatologia.split("-"))
@@ -81,7 +83,7 @@ def main():
     clim1 = suavizar(suma / np.maximum(cuenta, 1)[:, None, None], cuenta)
 
     # 3. La regla
-    r = bz.mascara(z25, tiempos, LAT25, LON25, LAT0, LON0, clim=clim25)
+    r = bz.mascara(z25, tiempos, LAT25, LON25, LAT0, LON0, clim=clim25, lat_min=a.lat_min, banda_lat=a.banda_lat)
     m = r["bloqueo"]
     print(f"regla: {len(tiempos)} instantes, con algún punto bloqueado {100 * m.any((1, 2)).mean():.1f} % "
           f"({time.time() - t0:.0f} s)", flush=True)
@@ -98,10 +100,16 @@ def main():
         "duracion": (dims, r["duracion_instantes"].astype(np.int16), {"units": "instantes de 6 h"}),
     }, coords=coords, attrs={
         "version": a.version,
-        "definicion": "TM 2D Davini 2012 + anomalía>0 + 15° lon + 20 instantes en caja 5x10, huecos<=3",
+        "definicion": "TM 2D Davini 2012 + anomalía>0 + 15° lon + 20 instantes en caja 5x10, huecos<=3"
+                      + (f"; latitud mínima {a.lat_min}°N" if a.lat_min is not None else "")
+                      + (f"; extensión en banda de ±{a.banda_lat}° de latitud" if a.banda_lat else ""),
         "anios": f"{a0}-{a1}", "climatologia": f"{c0}-{c1}, media diaria + media móvil 31 d",
         "calculado": datetime.now().strftime("%Y-%m-%d %H:%M"),
     })
+    if a.lat_min is not None:
+        ds.attrs["lat_min"] = a.lat_min
+    if a.banda_lat:
+        ds.attrs["banda_lat"] = a.banda_lat
     enc = {v: {"zlib": True, "complevel": 9, "shuffle": True, "chunksizes": (min(1460, len(tiempos)), len(LAT0), len(LON0))}
            for v in ds.data_vars}
     fe = a.salida / f"etiquetas_{a.version}.nc"

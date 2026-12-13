@@ -88,6 +88,18 @@ def extension_zonal(ib, dlon: float, extension_grados: float = EXTENSION):
     return _rachas(ib, eje=-1) >= npts
 
 
+def extension_en_banda(ib, lat0, dlon: float, extension_grados: float = EXTENSION, banda_lat: float = 5.0):
+    """Gran escala medida en una banda de latitudes: el punto tiene inversión y pertenece a un tramo de al menos
+    ``extension_grados`` de longitud contiguos en la unión de las inversiones de las filas a ±``banda_lat`` grados.
+
+    Pensado para bloqueos inclinados o tipo omega, estrechos en cada fila de la malla.
+    """
+    lat0 = np.asarray(lat0, float)
+    npts = int(np.ceil(extension_grados / dlon - 1e-9))
+    union = np.stack([ib[:, np.abs(lat0 - x) <= banda_lat + 1e-9, :].any(axis=1) for x in lat0], axis=1)
+    return ib & (_rachas(union, eje=-1) >= npts)
+
+
 def climatologia_diaria(z, tiempos, desde="1991-01-01", hasta="2020-12-31", ventana: int = 31):
     """Media por día del año (366 días) en el periodo de referencia, suavizada con media móvil circular."""
     t = pd.DatetimeIndex(tiempos)
@@ -142,23 +154,32 @@ def caja_alguna(b, dlat: float, dlon: float, caja_lat: float = CAJA_LAT, caja_lo
 
 
 def mascara(z, tiempos, lat, lon, lat0, lon0, clim=None, umbral=UMBRAL_GHGN,
-            extension_grados=EXTENSION, min_instantes=MIN_INSTANTES, max_hueco=MAX_HUECO):
+            extension_grados=EXTENSION, min_instantes=MIN_INSTANTES, max_hueco=MAX_HUECO,
+            lat_min=None, banda_lat=0.0):
     """Máscara de bloqueo (t, len(lat0), len(lon0)) y campos intermedios.
 
     ``z``: altura geopotencial (m) en la malla ``lat``×``lon`` (ya a 2,5° y con latitudes de 15 a 80°N);
     ``lat0``/``lon0``: puntos de la malla del TFG. La extensión y la caja se evalúan en toda la franja de
     longitudes de ``lon`` (con margen fuera del dominio) y luego se recorta a ``lon0``.
+
+    Opciones de la v2 (por defecto, apagadas, que es la v1): ``lat_min``, latitud mínima de un punto bloqueado;
+    ``banda_lat``, la extensión de 15° se mide en la unión de las filas a ±``banda_lat`` grados.
     """
     lat = np.asarray(lat, float); lon = np.asarray(lon, float)
     dlat = float(np.diff(lat).mean()); dlon = float(np.diff(lon).mean())
     ghgs, ghgn = gradientes(z, lat, lat0)                     # (t, lat0, lon)
     ib = inversion(ghgs, ghgn, umbral)
-    lsb = extension_zonal(ib, dlon, extension_grados)
+    if banda_lat:
+        lsb = extension_en_banda(ib, lat0, dlon, extension_grados, banda_lat)
+    else:
+        lsb = extension_zonal(ib, dlon, extension_grados)
     if clim is None:
         clim = climatologia_diaria(z, tiempos)
     k0 = [int(np.argmin(np.abs(lat - x))) for x in lat0]
     an = anomalia(z[:, k0, :], tiempos, clim[:, k0, :])
     b = lsb & (an > 0)
+    if lat_min is not None:
+        b &= (np.asarray(lat0, float) >= lat_min)[None, :, None]
     persistente = rellenar_huecos(caja_alguna(b, dlat, dlon), max_hueco, eje=0)
     dur = _rachas(persistente, eje=0)
     m = b & (dur >= min_instantes)

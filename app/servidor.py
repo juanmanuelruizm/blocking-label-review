@@ -73,6 +73,10 @@ class Datos:
         self.dur = e["duracion"].values
         self.atributos = dict(e.attrs)
         e.close()
+        if "lat_min" in self.atributos:                   # v2: al sur de la latitud mínima no se evalúa nada
+            sur = self.lat0 < float(self.atributos["lat_min"])
+            self.inversion[:, sur, :] = False
+            self.gran[:, sur, :] = False
         nb = self.bloqueo.sum((1, 2))
         self.nb = nb
         corta = (self.gran & (self.anom0 > 0) & ~self.bloqueo).any((1, 2))       # dura menos de 5 días
@@ -338,7 +342,8 @@ class Datos:
                     self.mes_cache[f.name] = ds
                     while len(self.mes_cache) > 2:
                         self.mes_cache.popitem(last=False)
-            sub = ds.sel(valid_time=slice(ts - pd.Timedelta(hours=54), ts + pd.Timedelta(hours=6)))
+            sub = ds.sel(valid_time=slice(ts - pd.Timedelta(hours=54), ts + pd.Timedelta(hours=6)))[["u", "v", "w", "z"]]
+            sub = sub.drop_vars([c for c in sub.coords if c not in ("valid_time", "pressure_level", "latitude", "longitude")])
             if sub.sizes["valid_time"]:
                 partes.append(sub)
         ds = xr.concat(partes, "valid_time") if len(partes) > 1 else partes[0]
