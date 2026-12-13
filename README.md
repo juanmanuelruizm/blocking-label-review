@@ -4,7 +4,7 @@
 
 A small tool for checking, one 6-hour instant at a time, whether an objective rule for **atmospheric blocking** gets it right over the Euro-Atlantic sector. It shows ERA5 500 hPa geopotential height, the parts of the rule each grid point passes or fails, three external catalogues and 48-hour back-trajectories. You answer with one key per map, and a stratified random sample turns your answers into estimates of the rule's precision and recall.
 
-**[Try the demo →](https://juanmanuelruizm.github.io/blocking-label-review/)** (the August 2003 heatwave, real ERA5 data, no install needed; your verdicts stay in your browser)
+**[Try the demo →](https://juanmanuelruizm.github.io/blocking-label-review/)** (the August 2003 heatwave, real ERA5 data and 3D back-trajectories, no install needed; your verdicts stay in your browser)
 
 ![The review app on 8 August 2003, 12 UTC](docs/img/demo_en.png)
 

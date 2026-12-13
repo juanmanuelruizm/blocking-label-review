@@ -68,7 +68,7 @@ function fuenteServidor() {
 
 function fuenteDemo(cfg) {
   const base = cfg.datos || "datos/";
-  let M = null, campos = null, crit = null;
+  let M = null, campos = null, crit = null, tray = null;
   const clave = "bloqueos.demo.revisiones";
   let rev = {};
   const pila = [];
@@ -159,7 +159,23 @@ function fuenteDemo(cfg) {
       return c.map(([k]) => Number(k));
     },
     estimaciones: async () => null,
-    trayectorias: async (i) => fetch(`${base}trayectorias/${i}.json`).then((r) => (r.ok ? r.json() : { error_codigo: "sin3d" })),
+    trayectorias: async (i) => {
+      await cargar();
+      const k = (M.trayectorias || []).indexOf(i);
+      if (k < 0) return { error_codigo: "sin3d" };
+      if (!tray) tray = new Int16Array(await fetch(base + "trayectorias.bin").then((r) => r.arrayBuffer()));
+      const nt = M.lat0.length * M.lon0.length, np_ = M.tray_puntos, lat = [], lon = [], bloqueado = [];
+      for (let q = 0; q < nt; q++) {
+        const la = [], lo = [];
+        for (let h = 0; h < np_; h++) {
+          const o = ((k * nt + q) * np_ + h) * 2;
+          la.push(tray[o] === -32768 ? null : tray[o] / 100); lo.push(tray[o + 1] === -32768 ? null : tray[o + 1] / 100);
+        }
+        lat.push(la); lon.push(lo);
+        bloqueado.push(crit[i * nt + q] === 4 ? 1 : 0);
+      }
+      return { lat, lon, bloqueado };
+    },
     buscar: async (txt) => {
       await cargar();
       const s = txt.length === 10 ? txt + "T00" : txt;

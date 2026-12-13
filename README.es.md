@@ -4,7 +4,7 @@
 
 Una herramienta pequeña para comprobar, instante a instante (cada 6 h), si una regla objetiva de **bloqueo atmosférico** acierta en el sector euroatlántico. Muestra la altura geopotencial de 500 hPa de ERA5, qué partes de la regla cumple o no cada punto de la malla, tres catálogos externos y retrotrayectorias de 48 h. Se responde con una tecla por mapa, y una muestra al azar estratificada convierte esas respuestas en estimaciones de la precisión y la exhaustividad de la regla.
 
-**[Probar la demo →](https://juanmanuelruizm.github.io/blocking-label-review/)** (la ola de calor de agosto de 2003, con datos reales de ERA5, sin instalar nada; tus veredictos se quedan en tu navegador)
+**[Probar la demo →](https://juanmanuelruizm.github.io/blocking-label-review/)** (la ola de calor de agosto de 2003, con datos reales de ERA5 y retrotrayectorias 3D, sin instalar nada; tus veredictos se quedan en tu navegador)
 
 ![La app de revisión el 8 de agosto de 2003, 12 UTC](docs/img/demo_es.png)
 

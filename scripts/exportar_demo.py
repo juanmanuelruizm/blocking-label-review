@@ -8,7 +8,7 @@ las guarda en tres ficheros que la página lee sin servidor:
 
 * ``docs/datos/demo.json``: fechas, regla, colas, episodios, criterios y catálogos del periodo;
 * ``docs/datos/campos.bin``: Z500 y anomalía en la ventana del mapa, en metros, como enteros de 16 bits;
-* ``docs/datos/trayectorias/<i>.json`` (con ``--trayectorias``): retrotrayectorias de 48 h, si hay ERA5 3D.
+* ``docs/datos/trayectorias.bin`` (con ``--trayectorias``): retrotrayectorias 3D de 48 h, si hay ERA5 3D.
 
 Copia además la interfaz (``app/web``) a ``docs/``, con Plotly desde un CDN.
 """
@@ -31,6 +31,8 @@ import servidor  # noqa: E402
 
 Z_DESPLAZAMIENTO = 5000          # Z500 se guarda como z − 5000 m para que quepa en int16 con 1 m de resolución
 PLOTLY_CDN = "https://cdn.jsdelivr.net/npm/plotly.js-dist-min@4.1.1/plotly.min.js"
+PASO_H = 3                        # una posición de las trayectorias cada 3 h (17 por trayectoria de 48 h)
+SIN_DATO = -32768
 PERIODO = {"es": "ola de calor de agosto de 2003", "en": "August 2003 heatwave"}
 
 
@@ -93,17 +95,24 @@ def main():
     out = a.salida
     (out / "datos").mkdir(parents=True, exist_ok=True)
     if a.trayectorias:
-        dt = out / "datos" / "trayectorias"
-        dt.mkdir(exist_ok=True)
+        # un solo fichero binario: por instante, 375 trayectorias × posiciones cada PASO_H horas × (lat, lon) en centésimas de grado
+        filas, idx = [], []
         for k, i in enumerate(range(i0, i1 + 1)):
             r = d.trayectorias(i)
             if r.get("error"):
                 continue
-            paso = 3                               # una posición cada 3 h, con 2 decimales: unos 50 kB por instante
-            r = {"lat": [x[::paso] for x in r["lat"]], "lon": [x[::paso] for x in r["lon"]], "bloqueado": r["bloqueado"]}
-            (dt / f"{k}.json").write_text(json.dumps(r, separators=(",", ":")))
-            demo["trayectorias"].append(k)
-        print(f"trayectorias: {len(demo['trayectorias'])} de {n} instantes")
+            la = np.array(r["lat"], dtype=float)[:, ::PASO_H]; lo = np.array(r["lon"], dtype=float)[:, ::PASO_H]
+            x = np.stack([la, lo], axis=-1) * 100
+            filas.append(np.where(np.isfinite(x), np.round(x), SIN_DATO).astype(np.int16)); idx.append(k)
+        if filas:
+            np.stack(filas).tofile(out / "datos" / "trayectorias.bin")
+            demo["trayectorias"] = idx
+            demo["tray_puntos"] = int(filas[0].shape[1])
+            demo["tray_paso_h"] = PASO_H
+        viejo = out / "datos" / "trayectorias"
+        if viejo.exists():
+            shutil.rmtree(viejo)
+        print(f"trayectorias: {len(idx)} de {n} instantes")
     (out / "datos" / "demo.json").write_text(json.dumps(demo, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     campos.tofile(out / "datos" / "campos.bin")
 
